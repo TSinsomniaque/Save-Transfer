@@ -1,14 +1,14 @@
-# Safe Transfer 1.5
+# Save Transfer 1.5
 
-Transfère ta progression entre deux builds sous Windows 10 ou 11. Safe Transfer recherche les dossiers de sauvegarde et conserve une copie de la destination si elle contient déjà des fichiers.
+Transfère ta progression entre deux builds sous Windows 10 ou 11. Save Transfer recherche les dossiers de sauvegarde et conserve une copie de la destination si elle contient déjà des fichiers.
 
 ## Télécharger
 
 | Choix | Contenu |
 | --- | --- |
-| [SaveTransfer.exe](https://github.com/TSinsomniaque/Safe-Transfer/releases/download/v1.5/SaveTransfer.exe) | Application Windows prête à lancer, sans installation |
-| [ZIP portable](https://github.com/TSinsomniaque/Safe-Transfer/releases/download/v1.5/Safe-Transfer-v1.5.zip) | Le même exécutable seul, à extraire |
-| [Code source ZIP](https://github.com/TSinsomniaque/Safe-Transfer/archive/refs/tags/v1.5.zip) | Projet C# / WPF, ressources, tests et [guide de compilation](Source/COMPILER.md) |
+| [SaveTransfer.exe](https://github.com/TSinsomniaque/Save-Transfer/releases/download/v1.5/SaveTransfer.exe) | Application Windows prête à lancer, sans installation |
+| [ZIP portable](https://github.com/TSinsomniaque/Save-Transfer/releases/download/v1.5/Save-Transfer-v1.5.zip) | Le même exécutable seul, à extraire |
+| [Code source ZIP](https://github.com/TSinsomniaque/Save-Transfer/archive/refs/tags/v1.5.zip) | Projet C# / WPF, ressources, tests et [guide de compilation](Source/COMPILER.md) |
 
 L’application affiche **SAVE TRANSFER**. Elle utilise .NET Framework 4.8. Aucun launcher ni fichier du jeu n’est inclus.
 
