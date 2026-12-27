@@ -54,10 +54,18 @@ Le [catalogue](Catalogue.tsv) recense 45 projets du [suivi actiVIty](https://act
 
 La recherche tient aussi compte d’AmericasLauncher, de Vodka, de Vodka Continued et de VIctory. Un build absent de la liste peut fonctionner via **PARCOURIR** s’il utilise une structure compatible.
 
-## Vérification et crédits
+## Vérification
 
-Tests sur dossiers fictifs sous Windows avec SHADDER, un chemin imbriqué, deux profils concurrents et une copie de fichier vers un dossier Dagorhir. Le chargement en jeu sur les 45 builds reste à vérifier.
+Sous Windows, Save Transfer 1.5 a reconnu le nom d’un dossier SHADDER, trouvé une sauvegarde imbriquée et refusé de choisir automatiquement entre deux profils. Le transfert d’un fichier témoin vers un dossier Dagorhir a réussi.
+
+Ces tests utilisent des dossiers fictifs. Le chargement des sauvegardes en jeu sur les 45 builds reste à vérifier.
 
 Pour reproduire le test depuis la racine du projet après compilation, lance `powershell -NoProfile -File .\test.ps1 .\Source\bin\Release\net48\SaveTransfer.exe`. Le script crée ses propres dossiers de test.
 
-Projet dérivé de Save Transfer 1.4. [Crédits et compilation](Source/COMPILER.md) · [Licence de la police Anton](Source/Assets/Fonts/Anton-OFL.txt).
+## Crédits
+
+Merci à **La Minute Café**, créateur de **Save Transfer 1.4**, la version sur laquelle repose cette mise à jour.
+
+[TikTok @laminutecafe1](https://www.tiktok.com/@laminutecafe1) · [Twitch](https://www.twitch.tv/laminutecafe) · [Discord NAKAMA](https://discord.gg/nakamas) · [Tous ses liens](https://linktr.ee/laminutecafe)
+
+[Crédits et compilation](Source/COMPILER.md) · [Licence de la police Anton](Source/Assets/Fonts/Anton-OFL.txt).
