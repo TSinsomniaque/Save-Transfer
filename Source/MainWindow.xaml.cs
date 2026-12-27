@@ -140,7 +140,7 @@ namespace SaveTransfer
         {
             _saves = found;
             FromBox.ItemsSource = _saves;
-            ToBox.ItemsSource = _saves.Where(s => s.CanBeDestination).ToList();
+            ToBox.ItemsSource = _saves.Where(s => s.CanBeDestination || s.Kind == SaveKind.Installation).ToList();
             FromBox.SelectedItem = _saves.FirstOrDefault(s => SamePath(s.Path, fromPath));
             ToBox.SelectedItem = ((IEnumerable<SaveLocation>)ToBox.ItemsSource).FirstOrDefault(s => SamePath(s.Path, toPath));
 
@@ -158,13 +158,17 @@ namespace SaveTransfer
             if (FromBox.SelectedItem == null)
                 FromBox.SelectedItem = _saves.Where(s => s.HasSlots).OrderByDescending(s => s.Summary.SavedAt).FirstOrDefault();
             var from = FromBox.SelectedItem as SaveLocation;
-            var targets = ((IEnumerable<SaveLocation>)ToBox.ItemsSource).Where(s => from == null || !SamePath(s.Path, from.Path)).ToList();
+            var targets = ((IEnumerable<SaveLocation>)ToBox.ItemsSource).Where(s => s.CanBeDestination && (from == null || !SamePath(s.Path, from.Path))).ToList();
             if (ToBox.SelectedItem == null && targets.Count == 1) ToBox.SelectedItem = targets[0];
         }
 
         private async void Refresh_Click(object sender, RoutedEventArgs e)
         {
-            if (!_busy) await RefreshAsync();
+            if (!_busy)
+            {
+                await RefreshAsync();
+                if (_deepCancel == null) await DeepSearchAsync(automatic: true);
+            }
         }
 
         private async void DeepSearch_Click(object sender, RoutedEventArgs e)
@@ -321,7 +325,7 @@ namespace SaveTransfer
             var to = ToBox.SelectedItem as SaveLocation;
             // The button stays lit (as in the design); a click without two saves explains what is missing.
             TransferButton.IsEnabled = !_busy;
-            _ready = from != null && to != null && !SamePath(from.Path, to.Path);
+            _ready = from != null && from.Kind != SaveKind.Installation && to != null && to.CanBeDestination && !SamePath(from.Path, to.Path);
         }
 
         // ---------- Transfer ----------

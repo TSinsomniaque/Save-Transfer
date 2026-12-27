@@ -19,7 +19,7 @@ namespace SaveTransfer
     {
         private static string LocalAppData => SaveService.LocalAppData;
         private static string RoamingAppData => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        private static string CacheFile => Path.Combine(SaveService.AppHome, "deep-search.txt");
+        private static string CacheFile => Path.Combine(SaveService.AppHome, "deep-search-v16.txt");
 
         // Runner folders (taken from AmericasLauncher). Each holds data\TITLE_ID\saves.
         private static readonly Dictionary<string, string> KnownFolders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -91,6 +91,8 @@ namespace SaveTransfer
             { "coroq", "Coroq" },
             { "VIctorySuspect", "VIctory Suspect" },
             { "larp-more-better", "LMB" },
+            { "app.skuza.vodka", "Vodka" },
+            { "LMB", "LMB" },
         };
 
         // A runner's program, to name a folder that is not in the list above.
@@ -103,7 +105,8 @@ namespace SaveTransfer
         };
 
         private static readonly string[] ProgramNames =
-            SaveService.GameProcesses.Concat(new[] { "AmericasLauncher", "Foxhound" }).ToArray();
+            SaveService.GameProcesses.Concat(new[] { "AmericasLauncher", "Foxhound" })
+                .Concat(KnownFolders.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
         // Folders a deep search never enters.
         private static readonly HashSet<string> SkipNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -115,7 +118,12 @@ namespace SaveTransfer
             ".nuget", ".cargo", ".rustup", ".vscode", "SaveTransfer", "save-backups", "obj",
         };
 
-        private const int MaxDepth = 9;
+        private const int MaxDepth = 16;
+
+        private static bool IsLmb(string root) =>
+            File.Exists(Path.Combine(root, "larp-launcher.exe")) ||
+            (File.Exists(Path.Combine(root, "lmb.toml")) &&
+             (File.Exists(Path.Combine(root, "larp.exe")) || File.Exists(Path.Combine(root, "bin", "larp.exe"))));
 
         // ---------- Quick search ----------
 
@@ -137,6 +145,14 @@ namespace SaveTransfer
                 }
             }
 
+            // Portable installs are often extracted without a shortcut.
+            foreach (var home in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games") })
+                foreach (var folder in SafeDirs(home))
+                    if (!IsReparse(folder) && (IsLmb(folder) || KnownFolders.ContainsKey(Path.GetFileName(folder))))
+                        c.Root(folder, null);
+
             // 2. Data folders given to the runners through environment variables.
             foreach (var env in new[] { "VICTORY_DATA_DIR", "DARNER_DATA_DIR", "LARP_DATA_DIR", "KOVAK_DATA_DIR", "VICTORY_HOME", "LEONIDA_DATA_DIR", "MIRANDA_HOME" })
             {
@@ -155,7 +171,7 @@ namespace SaveTransfer
 
             // 6. What a deep search found before.
             if (includeRemembered)
-                foreach (var line in ReadCache())
+                foreach (var line in ReadCache().OrderByDescending(x => x.StartsWith("root|", StringComparison.Ordinal)))
                 {
                     if (line.StartsWith("al|", StringComparison.Ordinal)) c.AmericasLauncher(line.Substring(3));
                     else if (line.StartsWith("root|", StringComparison.Ordinal)) c.Root(line.Substring(5), null);
@@ -179,20 +195,29 @@ namespace SaveTransfer
         /// <summary>Walks every local drive (folders only) and remembers the saves folders it finds.</summary>
         public static int DeepSearch(CancellationToken cancel, Action<int> progress)
         {
-            var found = new List<string>();
-            var seen = 0;
             var stack = new Stack<Tuple<string, int>>();
             foreach (var drive in DriveInfo.GetDrives())
             {
-                try { if (drive.DriveType == DriveType.Fixed && drive.IsReady) stack.Push(Tuple.Create(drive.RootDirectory.FullName, 0)); }
+                try { if ((drive.DriveType == DriveType.Fixed || drive.DriveType == DriveType.Removable) && drive.IsReady) stack.Push(Tuple.Create(drive.RootDirectory.FullName, 0)); }
                 catch (IOException) { }
             }
 
+            var found = Scan(stack, cancel, progress);
+            Directory.CreateDirectory(SaveService.AppHome);
+            File.WriteAllLines(CacheFile, found.Distinct(StringComparer.OrdinalIgnoreCase), Encoding.UTF8);
+            return found.Count;
+        }
+
+        private static List<string> Scan(Stack<Tuple<string, int>> stack, CancellationToken cancel, Action<int> progress)
+        {
+            var found = new List<string>();
+            var seen = 0;
             while (stack.Count > 0)
             {
                 cancel.ThrowIfCancellationRequested();
                 var item = stack.Pop();
                 var dir = item.Item1;
+                if (IsLmb(dir) && !IsExcluded(dir)) found.Add("root|" + dir);
                 foreach (var sub in SafeDirs(dir))
                 {
                     if (++seen % 2000 == 0) progress(seen);
@@ -219,10 +244,8 @@ namespace SaveTransfer
                 }
             }
 
-            Directory.CreateDirectory(SaveService.AppHome);
-            File.WriteAllLines(CacheFile, found.Distinct(StringComparer.OrdinalIgnoreCase), Encoding.UTF8);
             progress(seen);
-            return found.Count;
+            return found;
         }
 
         private static IEnumerable<string> ReadCache()
@@ -291,7 +314,8 @@ namespace SaveTransfer
                 if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return;
                 root = SaveService.Normalize(root);
                 var isNew = _roots.Add(root);
-                var label = name ?? NameOf(root);
+                var lmb = IsLmb(root) && !IsExcluded(root);
+                var label = lmb ? "LMB · " + Path.GetFileName(root) : name ?? NameOf(root);
 
                 var portable = Path.Combine(root, "saves");
                 if (Directory.Exists(portable) && !IsExcluded(portable) &&
@@ -303,7 +327,12 @@ namespace SaveTransfer
                 var data = Path.Combine(root, "data");
                 foreach (var title in SafeDirs(data)) Title(title, label);
                 if (mayBeData) foreach (var title in SafeDirs(root)) Title(title, label);
-                if (name != null || _found.Count > before) _runnerRoots.Add(root);
+                if (lmb && isNew && !SafeDirs(data).Any(t => IsTitleId(Path.GetFileName(t)) && Directory.Exists(Path.Combine(t, "saves"))))
+                {
+                    if (_paths.Add(root))
+                        _found.Add(new SaveLocation { Name = label, Path = root, Kind = SaveKind.Installation });
+                }
+                if (lmb || name != null || _found.Count > before) _runnerRoots.Add(root);
                 if (!isNew) return;
 
                 // Copies kept by the runner's own launcher (VIctory Suspect): launcher\saves\<play>\saves. The five newest.
@@ -477,6 +506,7 @@ namespace SaveTransfer
 
         private static string NameOf(string root)
         {
+            if (IsLmb(root)) return "LMB · " + Path.GetFileName(root);
             root = root.TrimEnd('\\');
             // ...\myrunner\data\data: name it after "myrunner", not "data".
             var up = root;

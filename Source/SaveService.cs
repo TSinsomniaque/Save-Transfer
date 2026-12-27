@@ -13,6 +13,7 @@ namespace SaveTransfer
         Runner,     // a runner's live saves folder: can be read and replaced
         Snapshot,   // a copy kept by a launcher (VIctory Suspect "After playing"…): read only
         Zip,        // a save in a zip (AmericasLauncher, a friend, the community): read only
+        Installation, // Visible before the first save, never a transfer target.
     }
 
     /// <summary>One save the player can pick.</summary>
@@ -45,6 +46,7 @@ namespace SaveTransfer
         {
             get
             {
+                if (Kind == SaveKind.Installation) return "Crée une première save puis actualise";
                 var s = Summary;
                 if (s.Slots > 0)
                 {
@@ -62,6 +64,7 @@ namespace SaveTransfer
         {
             get
             {
+                if (Kind == SaveKind.Installation) return Path;
                 var kind = Kind == SaveKind.Zip ? "Zip" : Kind == SaveKind.Snapshot ? "Copie gardée par le launcher" : IsShared ? "Saves partagées" : "Runner";
                 return kind + "  ·  " + Path;
             }
@@ -102,7 +105,7 @@ namespace SaveTransfer
         public static readonly string[] GameProcesses =
         {
             "game_scarlett_master", "vodka", "vodka-launcher", "darner", "victory", "victory-amd",
-            "larp", "MiniXS", "foxhound", "coroq-engine", "dagorhir", "shadder", "qfv", "larp-rtx", "mothercore",
+            "larp", "larp-launcher", "larp-znver5", "larp-alderlake", "MiniXS", "foxhound", "coroq-engine", "dagorhir", "shadder", "qfv", "larp-rtx", "mothercore",
             "shiraz", "pegasusvi", "rafx-nvidia", "victory-xmem", "victory-ma", "larpception", "revictory",
         };
 
@@ -185,6 +188,8 @@ namespace SaveTransfer
         {
             if (from == null) return "Choisis la save de départ.";
             if (to == null) return "Choisis la save d'arrivée.";
+            if (from.Kind == SaveKind.Installation || to.Kind == SaveKind.Installation)
+                return "LMB est installé. Crée une sauvegarde dans le jeu, ferme-le puis clique sur Actualiser.";
             if (!to.CanBeDestination) return "La save d'arrivée doit être le dossier d'un runner.";
             var fromExists = from.Kind == SaveKind.Zip ? File.Exists(from.Path) : Directory.Exists(from.Path);
             if (!fromExists) return "La save de départ n'existe plus. Actualise la liste.";

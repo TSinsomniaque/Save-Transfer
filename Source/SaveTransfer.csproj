@@ -9,7 +9,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>SaveTransfer</AssemblyName>
     <RootNamespace>SaveTransfer</RootNamespace>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <Description>Transfère tes saves d'un runner à un autre, et installe des saves de la commu.</Description>
     <Copyright>Save Transfer · ko-fi.com/laminutecafe</Copyright>
