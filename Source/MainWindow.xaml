@@ -1,0 +1,292 @@
+<Window x:Class="SaveTransfer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SaveTransfer"
+        Title="Save Transfer" Width="1200" Height="800" Icon="Assets/icon.ico"
+        WindowStyle="None" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="Black" FontFamily="{StaticResource TextFont}" Foreground="{StaticResource TextBrush}"
+        UseLayoutRounding="True" AllowDrop="True"
+        DragOver="Window_DragOver" DragEnter="Window_DragOver" DragLeave="Window_DragLeave" Drop="Window_Drop">
+
+    <Grid ClipToBounds="True">
+
+        <!-- ===== Background: the artwork on the right ===== -->
+        <Image Source="Assets/background.png" Width="1204" Height="678" Margin="-5,59,0,0"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill"
+               RenderOptions.BitmapScalingMode="HighQuality" />
+
+        <!-- ===== Background: green and blue aurora on the left, fading into the black ===== -->
+        <Canvas IsHitTestVisible="False" Width="1200" Height="800" ClipToBounds="True"
+                HorizontalAlignment="Left" VerticalAlignment="Top" CacheMode="BitmapCache">
+            <Canvas.OpacityMask>
+                <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="1200,0">
+                    <GradientStop Color="#FF000000" Offset="0" />
+                    <GradientStop Color="#FF000000" Offset="0.45" />
+                    <GradientStop Color="#80000000" Offset="0.55" />
+                    <GradientStop Color="#00000000" Offset="0.66" />
+                </LinearGradientBrush>
+            </Canvas.OpacityMask>
+            <Rectangle Width="820" Height="800">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.3">
+                        <GradientStop Color="#0B1D66" Offset="0" />
+                        <GradientStop Color="#081550" Offset="0.5" />
+                        <GradientStop Color="#030A2A" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Path Data="M 170,-80 C 110,200 140,460 280,880" Stroke="#1F4BFF" StrokeThickness="130" Opacity="0.6">
+                <Path.Effect><BlurEffect Radius="70" /></Path.Effect>
+            </Path>
+            <Path Data="M 0,-60 C -40,240 -10,520 90,860" Stroke="#3BD62A" StrokeThickness="70" Opacity="0.6">
+                <Path.Effect><BlurEffect Radius="55" /></Path.Effect>
+            </Path>
+            <Path Data="M -80,780 C 180,640 440,430 800,300" Stroke="#46E02E" StrokeThickness="110" Opacity="0.6">
+                <Path.Effect><BlurEffect Radius="70" /></Path.Effect>
+            </Path>
+            <Path Data="M 260,880 C 380,720 520,660 760,620" Stroke="#1838D8" StrokeThickness="110" Opacity="0.7">
+                <Path.Effect><BlurEffect Radius="70" /></Path.Effect>
+            </Path>
+        </Canvas>
+
+        <!-- ===== Title bar: drag anywhere at the top; minimise and close ===== -->
+        <Grid Height="80" VerticalAlignment="Top" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseDown">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,22,0">
+                <!-- Ko-fi: a cup of coffee with a head in it -->
+                <Button x:Name="KofiButton" Style="{StaticResource CoffeeButton}" Click="Kofi_Click" Margin="0,0,10,0"
+                        ToolTip="Offre-moi un café sur Ko-fi ☕">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="36" Height="36" Margin="-2,-6,6,-2">
+                            <Canvas Width="30" Height="30">
+                                <!-- Steam -->
+                                <Path Data="M2,11 C0,9.5 4,8.5 2,6.5" Stroke="White" StrokeThickness="1.6" Opacity="0.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Path Data="M26,11 C24,9.5 28,8.5 26,6.5" Stroke="White" StrokeThickness="1.6" Opacity="0.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <!-- The head, coming out of the cup -->
+                                <Ellipse x:Name="KofiFace" Canvas.Left="4" Canvas.Top="0" Width="19" Height="19" Stroke="White" StrokeThickness="0.8">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush GradientOrigin="0.35,0.3">
+                                            <GradientStop Color="#C98A5A" Offset="0" />
+                                            <GradientStop Color="#6B3A1E" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <!-- The cup, in front of the head -->
+                                <Path Data="M22.8,18.5 C28.8,18.5 28.8,26 21.6,26" Stroke="White" StrokeThickness="2.4" />
+                                <Path Data="M3,16.5 L24,16.5 L22.3,26.6 C22,28.4 20.6,29.6 18.4,29.6 L8.6,29.6 C6.4,29.6 5,28.4 4.7,26.6 Z">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#FFFFFF" Offset="0" />
+                                            <GradientStop Color="#F2E6DA" Offset="0.6" />
+                                            <GradientStop Color="#D9C4B0" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                </Path>
+                                <Path Data="M3,16.5 L24,16.5" Stroke="#7A3A10" StrokeThickness="1" Opacity="0.5" />
+                                <!-- A little heart on the cup -->
+                                <Path Data="M13.5,27.4 C10.6,25.3 10.9,22.4 12.5,22.4 C13.1,22.4 13.35,22.8 13.5,23.2 C13.65,22.8 13.9,22.4 14.5,22.4 C16.1,22.4 16.4,25.3 13.5,27.4 Z" Fill="#FF5E5B" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="Un café ?" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource WinButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Réduire" Margin="0,0,10,0" />
+                <Button Style="{StaticResource WinButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fermer" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== The big glass panel ===== -->
+        <Grid Width="530" Height="686" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="50,56,0,0">
+            <Border CornerRadius="38" Background="#01000000">
+                <Border.Effect><DropShadowEffect Color="Black" BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.6" /></Border.Effect>
+            </Border>
+            <Border CornerRadius="38" Background="{StaticResource PanelBody}" BorderBrush="{StaticResource PanelRim}" BorderThickness="3" />
+            <Border CornerRadius="34" Margin="5" BorderBrush="#2EFFFFFF" BorderThickness="1" Background="{StaticResource PanelSheen}" />
+
+            <Grid Margin="34,40,32,26">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="SAVE TRANSFER" FontFamily="{StaticResource GtaFont}" FontSize="56"
+                           Foreground="White" Margin="-2,0,0,0">
+                    <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="2" Direction="270" Opacity="0.5" /></TextBlock.Effect>
+                </TextBlock>
+
+                <!-- Tabs -->
+                <UniformGrid Grid.Row="1" Columns="4" Margin="0,14,0,20">
+                    <RadioButton x:Name="TabTransfer" Style="{StaticResource Tab}" Content="TRANSFERT" IsChecked="True" Checked="Tab_Checked" Margin="0,0,6,0" />
+                    <RadioButton x:Name="TabCommu" Style="{StaticResource Tab}" Content="SAVES" ToolTip="Des saves prêtes à installer : chapitres, 100 %…" Checked="Tab_Checked" Margin="3,0,3,0" />
+                    <RadioButton x:Name="TabBackups" Style="{StaticResource Tab}" Content="BACKUPS" Checked="Tab_Checked" Margin="3,0,3,0" />
+                    <RadioButton x:Name="TabInfo" Style="{StaticResource Tab}" Content="INFOS" Checked="Tab_Checked" Margin="6,0,0,0" />
+                </UniformGrid>
+
+                <!-- ===== TRANSFERT ===== -->
+                <StackPanel x:Name="PageTransfer" Grid.Row="2">
+                    <Grid>
+                        <TextBlock Text="SAVE DE DÉPART" Style="{StaticResource Label}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,0,0">
+                            <Button Style="{StaticResource LinkButton}" Content="↻  Actualiser" Click="Refresh_Click"
+                                    ToolTip="Chercher à nouveau dans les dossiers des runners" />
+                            <Button x:Name="DeepSearchButton" Style="{StaticResource LinkButton}" Content="🔍  Recherche approfondie"
+                                    Margin="6,0,0,0" Click="DeepSearch_Click"
+                                    ToolTip="Fouiller tous les disques du PC (en arrière-plan)" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="FromBox" Style="{StaticResource GlassCombo}" SelectionChanged="Selection_Changed" />
+                        <Button Grid.Column="1" Style="{StaticResource BlueButton}" Content="PARCOURIR" Margin="12,0,0,0"
+                                Height="56" Width="116" Padding="0" Tag="from" Click="Browse_Click" />
+                    </Grid>
+
+                    <Grid Margin="0,12,0,10" Height="46">
+                        <Path HorizontalAlignment="Center" VerticalAlignment="Center" Data="M12,0 L12,34 M0,22 L12,34 L24,22"
+                              Stroke="{StaticResource CyanBrush}" StrokeThickness="3.5" StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                            <Path.Effect><DropShadowEffect Color="#3FE0FF" BlurRadius="18" ShadowDepth="0" Opacity="0.9" /></Path.Effect>
+                        </Path>
+                        <Button Style="{StaticResource LinkButton}" Content="⇅  Inverser" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" Click="Swap_Click" />
+                    </Grid>
+
+                    <TextBlock Text="SAVE D'ARRIVÉE" Style="{StaticResource Label}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="ToBox" Style="{StaticResource GlassCombo}" SelectionChanged="Selection_Changed" />
+                        <Button Grid.Column="1" Style="{StaticResource BlueButton}" Content="PARCOURIR" Margin="12,0,0,0"
+                                Height="56" Width="116" Padding="0" Tag="to" Click="Browse_Click" />
+                    </Grid>
+
+                    <Button x:Name="TransferButton" Style="{StaticResource GreenButton}" Content="TRANSFÉRER"
+                            Margin="0,34,0,0" Click="Transfer_Click" />
+                </StackPanel>
+
+                <!-- ===== COMMU : saves shared by the community ===== -->
+                <Grid x:Name="PageCommu" Grid.Row="2" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="INSTALLER DANS" Style="{StaticResource Label}" />
+                    <ComboBox x:Name="CommuTargetBox" Grid.Row="1" Style="{StaticResource GlassCombo}" />
+                    <Grid Grid.Row="2" Margin="0,16,0,0">
+                        <TextBlock Text="SAVES PRÊTES À INSTALLER" Style="{StaticResource Label}" />
+                        <TextBlock Text="1 CLIC : installée ici  ·  LIEN : ouvre la page" Style="{StaticResource Dim}" FontSize="11"
+                                   HorizontalAlignment="Right" Margin="0,1,2,0" />
+                    </Grid>
+                    <ListBox x:Name="CommuList" Grid.Row="3" Style="{StaticResource GlassList}" ItemTemplate="{StaticResource CommuItem}"
+                             SelectionChanged="CommuList_Changed" MouseDoubleClick="CommuList_DoubleClick" />
+                    <TextBlock x:Name="CommuEmpty" Grid.Row="3" Text="Chargement de la liste…" Style="{StaticResource Dim}" FontSize="13"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    <Button x:Name="CommuButton" Grid.Row="4" Style="{StaticResource GreenButton}" Content="INSTALLER" Height="66"
+                            FontSize="22" Margin="0,14,0,0" Click="CommuButton_Click" />
+                </Grid>
+
+                <!-- ===== BACKUPS ===== -->
+                <Grid x:Name="PageBackups" Grid.Row="2" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="COPIES DE SECOURS" Style="{StaticResource Label}" />
+                    <ListBox x:Name="BackupList" Grid.Row="1" Style="{StaticResource GlassList}" SelectionChanged="BackupList_Changed" />
+                    <TextBlock x:Name="NoBackups" Grid.Row="1" Text="Aucune copie de secours pour l'instant.&#10;Elles apparaissent ici après un transfert."
+                               Style="{StaticResource Dim}" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" IsHitTestVisible="False" />
+                    <UniformGrid Grid.Row="2" Columns="3" Margin="0,16,0,0">
+                        <Button x:Name="RestoreButton" Style="{StaticResource BlueButton}" Content="RESTAURER" Height="52" Margin="0,0,6,0" Click="Restore_Click" />
+                        <Button Style="{StaticResource BlueButton}" Content="OUVRIR" Height="52" Margin="3,0,3,0" Click="OpenBackups_Click"
+                                ToolTip="Ouvrir le dossier des copies de secours" />
+                        <Button x:Name="DeleteButton" Style="{StaticResource BlueButton}" Content="SUPPRIMER" Height="52" Margin="6,0,0,0" Click="DeleteBackup_Click" />
+                    </UniformGrid>
+                </Grid>
+
+                <!-- ===== INFOS ===== -->
+                <ScrollViewer x:Name="PageInfo" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="COMMENT ÇA MARCHE" Style="{StaticResource Label}" />
+                        <TextBlock TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="{StaticResource TextBrush}">
+                            1. Ferme le jeu.<LineBreak />
+                            2. Choisis la save de départ : celle que tu veux garder. Ta save la plus récente est déjà choisie.<LineBreak />
+                            3. Choisis la save d'arrivée : le runner où tu veux jouer avec.<LineBreak />
+                            4. Clique sur TRANSFÉRER. C'est tout.
+                        </TextBlock>
+                        <TextBlock Text="LA RECHERCHE DES SAVES" Style="{StaticResource Label}" Margin="2,20,0,8" />
+                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="#C4CCE6">
+                            • Le launcher trouve tout seul les runners connus, ceux ouverts en ce moment, ceux de tes raccourcis, les dossiers d'AmericasLauncher (même déplacés), ses saves en zip et ses backups.<LineBreak />
+                            • La première fois, il fouille aussi tous tes disques en arrière-plan, puis une fois par jour. Tu peux la relancer avec « Recherche approfondie ».<LineBreak />
+                            • Pour chaque save, il lit la progression, la dernière mission et l'heure de la sauvegarde.<LineBreak />
+                            • Tu as une save en zip ou un dossier ailleurs ? Glisse-le directement sur la fenêtre.
+                        </TextBlock>
+                        <TextBlock Text="L'ONGLET SAVES" Style="{StaticResource Label}" Margin="2,20,0,8" />
+                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="#C4CCE6">
+                            • « 1 CLIC » : les saves partagées par AmericasLauncher sur GitHub. Le launcher les télécharge, vérifie qu'il n'y a que des fichiers de save dedans, fait une copie de secours de ton runner et installe.<LineBreak />
+                            • « LIEN » : des saves de LibertyCity. Le site interdit les téléchargements automatiques : le bouton ouvre la page, tu télécharges le zip et tu le glisses sur la fenêtre.<LineBreak />
+                            • Merci à AmericasLauncher (isaac-btw) et aux auteurs des saves : YourDevil54, STR1KE, WEBCHIK, Alex 981.<LineBreak />
+                            • Ces saves viennent de joueurs : elles ne sont pas garanties sur tous les runners. Ta save d'avant est toujours dans Backups.
+                        </TextBlock>
+                        <TextBlock Text="BON À SAVOIR" Style="{StaticResource Label}" Margin="2,20,0,8" />
+                        <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="#C4CCE6">
+                            • La save d'arrivée est remplacée en entier. Avant ça, une copie est rangée dans l'onglet Backups : tu peux revenir en arrière.<LineBreak />
+                            • Le runner d'arrivée doit lire la même version de save. Une save d'une version plus récente du jeu peut ne pas marcher sur un runner plus ancien.<LineBreak />
+                            • Un runner n'apparaît pas ? Lance-le une fois pour qu'il crée son dossier, puis clique sur Actualiser. Sinon, utilise Parcourir et choisis son dossier « saves ».<LineBreak />
+                            • Si tu utilises les « saves partagées » d'AmericasLauncher, désactive-les là-bas avant de transférer.
+                        </TextBlock>
+                        <TextBlock Text="LES COPIES DE SECOURS SONT ICI" Style="{StaticResource Label}" Margin="2,20,0,8" />
+                        <TextBlock x:Name="BackupsPathText" Style="{StaticResource Dim}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Status line -->
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0" MinHeight="22">
+                    <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="{StaticResource TextDimBrush}"
+                             VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Ellipse.Effect><DropShadowEffect Color="#5BEA3B" BlurRadius="8" ShadowDepth="0" Opacity="0.8" /></Ellipse.Effect>
+                    </Ellipse>
+                    <TextBlock x:Name="StatusText" Foreground="{StaticResource TextBrush}" FontSize="14" FontFamily="{StaticResource TitleFont}"
+                               VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="430" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Shown while a folder or zip is dragged over the window -->
+            <Border x:Name="DropHint" CornerRadius="38" Background="#F20A1640" Visibility="Collapsed" IsHitTestVisible="False">
+                <Border CornerRadius="30" Margin="14" BorderThickness="2.5">
+                    <Border.BorderBrush>
+                        <DrawingBrush Viewport="0,0,16,16" ViewportUnits="Absolute" TileMode="Tile">
+                            <DrawingBrush.Drawing>
+                                <GeometryDrawing Brush="#3FE0FF">
+                                    <GeometryDrawing.Geometry>
+                                        <GeometryGroup>
+                                            <RectangleGeometry Rect="0,0,8,8" />
+                                            <RectangleGeometry Rect="8,8,8,8" />
+                                        </GeometryGroup>
+                                    </GeometryDrawing.Geometry>
+                                </GeometryDrawing>
+                            </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                    </Border.BorderBrush>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="⬇" FontSize="54" Foreground="{StaticResource CyanBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="LÂCHE TA SAVE ICI" FontFamily="{StaticResource GtaFont}" FontSize="36"
+                                   Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,4" />
+                        <TextBlock Text="Un dossier « saves », le dossier d'un runner ou un zip" Foreground="#C4CCE6" FontSize="13"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
